@@ -1,6 +1,9 @@
 -- Replace images whose file does not exist with a framed placeholder box,
 -- so a template full of figure placeholders still compiles to PDF.
 -- The figure keeps its caption and number; only the picture is swapped.
+--
+-- Also handles the title page logo: "logo: blank" sets logo-blank, which the
+-- template uses to leave an empty space where the logo would be.
 
 local function file_exists(path)
   local f = io.open(path, "rb")
@@ -13,6 +16,15 @@ end
 
 local function is_remote(src)
   return src:match("^%a[%w+.-]*://") ~= nil
+end
+
+function Meta(meta)
+  if meta.logo and pandoc.utils.stringify(meta.logo):lower() == "blank" then
+    meta.logo = nil
+    meta["logo-blank"] = true
+    return meta
+  end
+  return nil
 end
 
 function Image(img)

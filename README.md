@@ -51,6 +51,7 @@ scripts/
 - Figures: `![Caption](figures/name.png)`. Paths are relative to the report directory. If the file doesn't exist yet, the PDF shows a framed placeholder with the caption and path instead of failing. Figures stay exactly where they appear in the Markdown; set `figure-placement: htbp` in `report/defaults.yaml` to let LaTeX float them to the top or bottom of a page instead.
 - Tables: pipe tables. A `Table: Caption` line above (or below) a table, separated from it by a blank line, gives it a numbered caption. Without the blank line the table is read as part of the caption and isn't rendered. The number of dashes in each column of the separator row sets the relative column widths, e.g. `| ---- | ------------ |` for 1:3.
 - Title page: edit the YAML in `00-title-page.md`. Don't use `<angle brackets>` in values: Markdown treats them as HTML and drops them.
+- Title page logo (`logo:`): an image path such as `figures/team-logo.png` shows the logo, scaled to fit a 3cm-high area; `blank` leaves that area empty; a path to a file that doesn't exist yet shows a framed placeholder; deleting the line removes the area and moves the rest of the title page up.
 
 ## Requirements
 

@@ -49,6 +49,8 @@ $hypersetup.latex()$
 % Figure placement. The default H keeps each figure exactly where it is in the
 % Markdown; set figure-placement to e.g. htbp to let LaTeX float figures instead.
 \usepackage{float}
+% Always available for the title page logo, even when the body has no images.
+\usepackage{graphicx}
 \floatplacement{figure}{$if(figure-placement)$$figure-placement$$else$H$endif$}
 $if(pdf-trailer-id)$
 
@@ -91,11 +93,18 @@ $-- Front matter uses roman page numbers (i, ii, ...); the body restarts at 1.
 \pagenumbering{roman}
 \begin{titlepage}
 \centering
-$if(logo)$
+$-- Logo area: always a 3cm-high box, so the layout is the same whether it holds
+$-- the logo, a placeholder (file missing) or nothing ("logo: blank").
+$if(logo-blank)$
+\parbox[c][3cm][c]{0.6\linewidth}{}\par
+\vspace{1.5cm}
+$elseif(logo)$
 \IfFileExists{$logo$}{%
-  \includegraphics[width=0.6\linewidth]{$logo$}%
+  \parbox[c][3cm][c]{0.6\linewidth}{\centering
+    \includegraphics[width=0.6\linewidth,height=3cm,keepaspectratio]{$logo$}}%
 }{%
-  \fbox{\parbox[c][3cm][c]{0.6\linewidth}{\centering\small Logo placeholder: \texttt{\detokenize{$logo$}}}}%
+  {\setlength{\fboxsep}{0pt}%
+   \fbox{\parbox[c][3cm][c]{0.6\linewidth}{\centering\small Logo placeholder: \texttt{\detokenize{$logo$}}}}}%
 }\par
 \vspace{1.5cm}
 $endif$
