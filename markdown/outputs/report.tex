@@ -77,17 +77,19 @@
 % Figure placement. The default H keeps each figure exactly where it is in the
 % Markdown; set figure-placement to e.g. htbp to let LaTeX float figures instead.
 \usepackage{float}
+% Always available for the title page logo, even when the body has no images.
+\usepackage{graphicx}
 \floatplacement{figure}{H}
 
 \ifXeTeX
-\special{pdf:trailerid [ <bbfb0bb3ddd9f156c15bb6e9e6531d09> <bbfb0bb3ddd9f156c15bb6e9e6531d09> ]}
+\special{pdf:trailerid [ <4a1d15e7c3889b729e561c57816ccb24> <4a1d15e7c3889b729e561c57816ccb24> ]}
 \fi
 \ifPDFTeX
 \pdftrailerid{}
-\pdftrailer{/ID [ <bbfb0bb3ddd9f156c15bb6e9e6531d09> <bbfb0bb3ddd9f156c15bb6e9e6531d09> ]}
+\pdftrailer{/ID [ <4a1d15e7c3889b729e561c57816ccb24> <4a1d15e7c3889b729e561c57816ccb24> ]}
 \fi
 \ifLuaTeX
-\pdfvariable trailerid {[ <bbfb0bb3ddd9f156c15bb6e9e6531d09> <bbfb0bb3ddd9f156c15bb6e9e6531d09> ]}
+\pdfvariable trailerid {[ <4a1d15e7c3889b729e561c57816ccb24> <4a1d15e7c3889b729e561c57816ccb24> ]}
 \fi
 
 \title{COMP2043.GRP Interim Group Report}
@@ -101,9 +103,11 @@
 \begin{titlepage}
 \centering
 \IfFileExists{figures/team-logo.png}{%
-  \includegraphics[width=0.6\linewidth]{figures/team-logo.png}%
+  \parbox[c][3cm][c]{0.6\linewidth}{\centering
+    \includegraphics[width=0.6\linewidth,height=3cm,keepaspectratio]{figures/team-logo.png}}%
 }{%
-  \fbox{\parbox[c][3cm][c]{0.6\linewidth}{\centering\small Logo placeholder: \texttt{\detokenize{figures/team-logo.png}}}}%
+  {\setlength{\fboxsep}{0pt}%
+   \fbox{\parbox[c][3cm][c]{0.6\linewidth}{\centering\small Logo placeholder: \texttt{\detokenize{figures/team-logo.png}}}}}%
 }\par
 \vspace{1.5cm}
 {\LARGE\bfseries COMP2043.GRP Interim Group Report\par}
