@@ -5,7 +5,8 @@
 #
 # Inputs : <report-dir>/NN-*.md, merged in file-name order (00-title-page.md, 01-introduction.md, ...)
 #          <report-dir>/report.yaml (optional) overrides settings from report/defaults.yaml
-# Outputs: <report-dir>/outputs/report.tex and <report-dir>/outputs/report.pdf
+# Outputs: <report-dir>/outputs/report.tex and <report-dir>/outputs/report.pdf,
+#          plus <report-dir>/outputs/wordcount.md (see report/wordcount.lua)
 # Env    : REPORT_NAME  base name of the outputs (default: report)
 
 set -euo pipefail
@@ -42,6 +43,9 @@ mkdir -p "$out_dir"
 echo "==> Markdown -> LaTeX: ${chapters[*]}"
 pandoc "${defaults[@]}" "${chapters[@]}" -o "outputs/$report_name.tex"
 
+echo "==> Word count"
+pandoc -f markdown "${chapters[@]}" -t "$repo_root/report/wordcount.lua" -o outputs/wordcount.md
+
 echo "==> LaTeX -> PDF"
 latexmk -xelatex -interaction=nonstopmode -halt-on-error -file-line-error \
   -outdir=outputs "outputs/$report_name.tex"
@@ -49,4 +53,4 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error -file-line-error \
 latexmk -c -outdir=outputs "outputs/$report_name.tex" >/dev/null
 rm -f "outputs/$report_name.xdv"
 
-echo "==> Done: $out_dir/$report_name.tex, $out_dir/$report_name.pdf"
+echo "==> Done: $out_dir/$report_name.tex, $out_dir/$report_name.pdf, $out_dir/wordcount.md"

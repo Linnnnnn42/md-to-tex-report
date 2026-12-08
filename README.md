@@ -14,15 +14,17 @@ markdown/                    One report: numbered Markdown chapters
   01-introduction.md ...     Chapters, merged in file-name order
   figures/                   Images referenced by the chapters (optional)
   report.yaml                Per-report pandoc settings (optional)
-  outputs/                   Build results: report.tex, report.pdf
+  outputs/                   Build results: report.tex, report.pdf, wordcount.md
 report/
   defaults.yaml              Shared pandoc settings (heading mapping, numbering, layout)
   template.tex               LaTeX template, including the title page
+  wordcount.lua              Word count table (a pandoc custom writer)
   filters/missing-images.lua Draws a placeholder box for images that don't exist yet
   filters/appendix.lua       Starts the appendices at a heading marked {.appendix}
 scripts/
   build-report.sh            Builds one report directory
   preview.sh, preview.ps1    Builds the report (or selected chapters) into a preview PDF in Documents
+  wordcount.sh, wordcount.ps1  Prints the word count of each chapter and of the report
   install-deps-ubuntu.sh     Installs pandoc and TeX Live on Ubuntu (used by CI)
 .github/workflows/
   build-report.yml           Builds the report on push, pull request or manual run
@@ -63,7 +65,7 @@ Needs [pandoc](https://pandoc.org) 3.x and a TeX distribution with XeLaTeX and l
 bash scripts/build-report.sh markdown
 ```
 
-This writes `markdown/outputs/report.tex` and `markdown/outputs/report.pdf`. Set `REPORT_NAME=final` to name them `final.tex` and `final.pdf`.
+This writes `markdown/outputs/report.tex`, `markdown/outputs/report.pdf` and `markdown/outputs/wordcount.md`. Set `REPORT_NAME=final` to name them `final.tex` and `final.pdf`.
 
 ## Previewing the report
 
@@ -88,6 +90,27 @@ To check only some chapters, add their numbers as they appear in the PDF, e.g. `
 - Other report directory: `--dir DIR` (`-Dir DIR`).
 - If PowerShell refuses to run the script, use `powershell -ExecutionPolicy Bypass -File scripts\preview.ps1`.
 
+## Word count
+
+Prints a table with the words of each chapter, and totals for the body (numbered chapters), unnumbered chapters such as the bibliography, and the appendices. It needs only pandoc, not LaTeX:
+
+```bash
+# macOS, Linux, Windows Git Bash
+bash scripts/wordcount.sh
+```
+
+```powershell
+# Windows PowerShell or PowerShell 7
+.\scripts\wordcount.ps1
+```
+
+- Text counts paragraphs, lists, block quotes, footnotes and tables (cells and caption). Headings, code, math, raw LaTeX and numeric citations such as `[3]` are not counted.
+- The "of which tables" column shows how much of Text is in tables, for each chapter and each total; `-` means there are no tables there.
+- Figure captions have their own column, so you can add them or leave them out, whichever your rules say.
+- A word is anything between spaces that has a letter or digit in it: `fairness-aware` and `don't` are one word each, a lone `–` is none.
+- Other report directory: `--dir DIR` (`-Dir DIR`). Also save the table: `--out FILE` (`-Out FILE`).
+- Every build also writes the table to `<dir>/outputs/wordcount.md`, and GitHub Actions shows it in the run summary.
+
 ## GitHub Actions
 
 `.github/workflows/build-report.yml` runs:
@@ -96,7 +119,7 @@ To check only some chapters, add their numbers as they appear in the PDF, e.g. `
 - on every pull request into `main` that changes them,
 - manually from the Actions tab (**Run workflow**), where you can type which report directories to build.
 
-Every run uploads `report.tex` and `report.pdf` as an artifact named `report-<commit sha>`. On pushes to `main` it also commits `<dir>/outputs/` back to the branch. To turn that off, set `COMMIT_OUTPUTS: "false"`. If `main` is a protected branch that blocks pushes from Actions, turn it off or allow the `github-actions[bot]` to push.
+Every run uploads `report.tex`, `report.pdf` and `wordcount.md` as an artifact named `report-<commit sha>`, and shows the word count on the run's summary page. On pushes to `main` it also commits `<dir>/outputs/` back to the branch. To turn that off, set `COMMIT_OUTPUTS: "false"`. If `main` is a protected branch that blocks pushes from Actions, turn it off or allow the `github-actions[bot]` to push.
 
 To build other report directories on push, change `REPORT_DIRS` (space-separated) and add the directories to the `paths` filters.
 

@@ -14,15 +14,17 @@ markdown/                    一份报告：带编号的 Markdown 章节
   01-introduction.md ...     各章正文，按文件名顺序合并
   figures/                   各章引用的图片（可选）
   report.yaml                这份报告专用的 pandoc 设置（可选）
-  outputs/                   构建结果：report.tex、report.pdf
+  outputs/                   构建结果：report.tex、report.pdf、wordcount.md
 report/
   defaults.yaml              所有报告共用的 pandoc 设置（标题映射、编号、版式）
   template.tex               LaTeX 模板，包括封面
+  wordcount.lua              生成字数统计表（pandoc 自定义 writer）
   filters/missing-images.lua 图片文件还不存在时画一个占位框
   filters/appendix.lua       从标记了 {.appendix} 的标题开始进入附录
 scripts/
   build-report.sh            构建一个报告目录
   preview.sh, preview.ps1    把整份报告（或选定章节）生成预览 PDF，保存到"文档"文件夹
+  wordcount.sh, wordcount.ps1  打印各章节和整份报告的词数
   install-deps-ubuntu.sh     在 Ubuntu 上安装 pandoc 和 TeX Live（CI 使用）
 .github/workflows/
   build-report.yml           在 push、pull request 或手动运行时构建报告
@@ -63,7 +65,7 @@ scripts/
 bash scripts/build-report.sh markdown
 ```
 
-这会生成 `markdown/outputs/report.tex` 和 `markdown/outputs/report.pdf`。设置 `REPORT_NAME=final` 可以把输出改名为 `final.tex` 和 `final.pdf`。
+这会生成 `markdown/outputs/report.tex`、`markdown/outputs/report.pdf` 和 `markdown/outputs/wordcount.md`。设置 `REPORT_NAME=final` 可以把输出改名为 `final.tex` 和 `final.pdf`。
 
 ## 预览报告
 
@@ -88,6 +90,27 @@ bash scripts/preview.sh
 - 其他报告目录：`--dir DIR`（`-Dir DIR`）。
 - 如果 PowerShell 拒绝运行脚本，改用 `powershell -ExecutionPolicy Bypass -File scripts\preview.ps1`。
 
+## 词数统计
+
+打印一张表：每个章节的词数，以及正文（编号章节）、不编号章节（如参考文献）和附录的合计。只需要 pandoc，不需要 LaTeX：
+
+```bash
+# macOS、Linux、Windows Git Bash
+bash scripts/wordcount.sh
+```
+
+```powershell
+# Windows PowerShell 或 PowerShell 7
+.\scripts\wordcount.ps1
+```
+
+- Text 一列统计段落、列表、引用块、脚注和表格（单元格和表题）。标题、代码、数学公式、原始 LaTeX 和 `[3]` 这样的数字引用不计入。
+- "of which tables" 一列显示 Text 里有多少词来自表格，每个章节和每个合计都有；`-` 表示那部分没有表格。
+- 图注单独一列，按你们的要求决定算不算进去。
+- 词的定义：空格之间、至少含一个字母或数字的内容。`fairness-aware` 和 `don't` 各算一个词，单独的 `–` 不算。
+- 其他报告目录：`--dir DIR`（`-Dir DIR`）。同时保存表格：`--out FILE`（`-Out FILE`）。
+- 每次构建也会把这张表写到 `<dir>/outputs/wordcount.md`，GitHub Actions 还会把它显示在运行的 Summary 页面上。
+
 ## GitHub Actions
 
 `.github/workflows/build-report.yml` 在以下时机运行：
@@ -96,7 +119,7 @@ bash scripts/preview.sh
 - 每次向 `main` 提交改动了报告源文件的 pull request 时，
 - 在 Actions 页面手动运行（**Run workflow**）时，可以填写要构建哪些报告目录。
 
-每次运行都会把 `report.tex` 和 `report.pdf` 上传为名为 `report-<commit sha>` 的 artifact。push 到 `main` 时，还会把 `<dir>/outputs/` 提交回分支。不需要的话，设置 `COMMIT_OUTPUTS: "false"`。如果 `main` 开启了分支保护、不允许 Actions 推送，请关闭这个选项，或者允许 `github-actions[bot]` 推送。
+每次运行都会把 `report.tex`、`report.pdf` 和 `wordcount.md` 上传为名为 `report-<commit sha>` 的 artifact，并在运行的 Summary 页面显示词数统计。push 到 `main` 时，还会把 `<dir>/outputs/` 提交回分支。不需要的话，设置 `COMMIT_OUTPUTS: "false"`。如果 `main` 开启了分支保护、不允许 Actions 推送，请关闭这个选项，或者允许 `github-actions[bot]` 推送。
 
 要在 push 时构建其他报告目录，修改 `REPORT_DIRS`（用空格分隔），并把这些目录加进 `paths` 过滤条件。
 

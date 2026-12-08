@@ -31,7 +31,7 @@ env:
   # Report directories built on push and pull_request. Each gets its own <dir>/outputs/.
   REPORT_DIRS: ${{ inputs.report_dirs || 'markdown' }}
   PANDOC_VERSION: "3.11"
-  # On pushes to main, commit <dir>/outputs/report.{tex,pdf} back to the branch.
+  # On pushes to main, commit <dir>/outputs/ (report.tex, report.pdf, wordcount.md) back to the branch.
   # Pull requests never commit; they only upload the artifact.
   COMMIT_OUTPUTS: "true"
 
@@ -59,6 +59,15 @@ jobs:
           export FORCE_SOURCE_DATE=1
           for dir in $REPORT_DIRS; do
             bash scripts/build-report.sh "$dir"
+          done
+
+      - name: Show word counts in the run summary
+        if: always()
+        run: |
+          for dir in $REPORT_DIRS; do
+            if [ -f "$dir/outputs/wordcount.md" ]; then
+              sed "1s|^# Word count|# Word count: $dir|" "$dir/outputs/wordcount.md" >> "$GITHUB_STEP_SUMMARY"
+            fi
           done
 
       - name: Collect outputs
